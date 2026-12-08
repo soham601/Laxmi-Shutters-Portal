@@ -1,50 +1,62 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import LogoutButton from '@/components/LogoutButton';
 
-type NavKey = 'dashboard' | 'customers' | 'quotations' | 'orders' | 'inventory';
-
-const NAV_ITEMS: { key: NavKey; label: string; href: string }[] = [
-  { key: 'dashboard', label: 'Dashboard', href: '/' },
-  { key: 'customers', label: 'Customers', href: '/customers' },
-  { key: 'quotations', label: 'Quotations', href: '/quotations' },
-  { key: 'orders', label: 'Orders', href: '/orders' },
-  { key: 'inventory', label: 'Inventory', href: '/inventory' },
+const NAV_ITEMS = [
+  { label: 'Dashboard', href: '/' },
+  { label: 'Customers', href: '/customers' },
+  { label: 'Quotations', href: '/quotations' },
+  { label: 'Orders', href: '/orders' },
+  { label: 'Inventory', href: '/inventory' },
 ];
 
-export default function TopNav({ active }: { active: NavKey }) {
+export default function TopNav({ ownerLabel = 'Soham Deshmukh • Owner' }: { ownerLabel?: string }) {
+  const pathname = usePathname();
+
   return (
-    <header className="border-b border-neutral-800/80 bg-[#070707]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#1c1f27] bg-[#07080a]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-900 text-sm font-bold tracking-tight text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262b36] bg-[#14171f] text-sm font-semibold text-white">
             LS
           </div>
           <div>
-            <p className="text-base font-semibold leading-tight text-white">Laxmi Shutters</p>
-            <p className="text-xs text-neutral-400">Soham Deshmukh • Owner</p>
+            <div className="text-sm font-semibold leading-tight text-white">
+              Laxmi Shutters
+            </div>
+            <div className="text-xs text-[#8e95a5]">{ownerLabel}</div>
           </div>
         </Link>
 
         <div className="flex flex-wrap items-center gap-2">
-          <nav aria-label="Primary Navigation" className="flex flex-wrap items-center gap-1.5">
+          <nav className="flex flex-wrap items-center gap-1">
             {NAV_ITEMS.map((item) => {
-              const isActive = item.key === active;
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname.startsWith(item.href);
+
               return (
                 <Link
-                  key={item.key}
+                  key={item.href}
                   href={item.href}
-                  className={
+                  className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
                     isActive
-                      ? 'rounded-lg bg-white px-3.5 py-1.5 text-sm font-medium text-neutral-950 shadow-sm'
-                      : 'rounded-lg px-3.5 py-1.5 text-sm font-medium text-neutral-300 transition hover:bg-neutral-900 hover:text-white'
-                  }
+                      ? 'bg-white text-[#07080a]'
+                      : 'text-[#b4bac8] hover:bg-[#14161d] hover:text-white'
+                  }`}
                 >
                   {item.label}
                 </Link>
               );
             })}
           </nav>
-          <LogoutButton />
+
+          <div className="ml-1">
+            <LogoutButton />
+          </div>
         </div>
       </div>
     </header>
